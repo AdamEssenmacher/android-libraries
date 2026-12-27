@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs one AdamE.Firebase.Android.* line: python3 adame/pack.py 27.3
 
-Upstream's config.json is only read. The generated config binds Firestore, Protolite and RE2/J; every other
+Upstream's config.json is only read. The generated config binds Firestore, Protolite, RE2/J and App Check Debug; every other
 dependency is the newest package already on NuGet.org, so nothing depends on a package only this fork has."""
 import json, re, shutil, subprocess, sys, urllib.request, zipfile, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +12,7 @@ LINE = sys.argv[1]
 line = json.loads((ROOT / "adame/lines" / f"{LINE}.json").read_text())
 GEN, WORK = f"generated-adame-{LINE}", f"output-adame-{LINE}"
 FEED = ROOT / "output-adame-feed"
+REPO = "https://github.com/AdamEssenmacher/android-libraries"
 upstream = json.loads((ROOT / "config.json").read_text())[0]
 GOOGLE, CENTRAL = "https://dl.google.com/dl/android/maven2", "https://repo1.maven.org/maven2"
 FB, JAVALITE = "com.google.firebase", "com.google.protobuf:protobuf-javalite"
@@ -34,6 +35,9 @@ ours = [
           "Xamarin.Firebase.ProtoliteWellKnownTypes", nuget(line["protolite"])),
     bound("com.google.re2j", "re2j", line["re2j"], "AdamE.Google.Android.Re2J", "Xamarin.Google.Re2J",
           line["re2j"] + ".0", mavenRepositoryType="MavenCentral"),
+    # Upstream dropped this package (dotnet/android-libraries#1633) but still has its binding metadata.
+    bound(FB, "firebase-appcheck-debug", line["appcheckDebug"], "AdamE.Firebase.Android.AppCheck.Debug",
+          "Xamarin.Firebase.AppCheck.Debug", nuget(line["appcheckDebug"])),
 ]
 
 def dependencies(a):
@@ -92,6 +96,11 @@ cfg = ROOT / WORK / "config.json"; cfg.write_text(json.dumps([config], indent=2)
 run("dotnet", "run", "--project", "util/Xamarin.AndroidBinderator/Xamarin.AndroidBinderator.Tool", "--", "binderate", "--config-file", cfg, "--base-path", ROOT)
 if not (ROOT / GEN / "AdamE.sln").exists(): sys.exit("The binderator failed (it exits 0 on errors)")
 
+for proj in (ROOT / GEN).glob("*/*.csproj"):  # Microsoft's icon isn't ours to use
+    text, n = re.subn(r"[^\n]*(<PackageIcon>|icon\.png)[^\n]*\n", "", proj.read_text())
+    if n != 2: sys.exit(f"Expected two icon lines in {proj.name}, found {n}")
+    proj.write_text(text)
+
 def rewrite(path, drop):
     tmp = path.with_suffix(".tmp"); n = 0
     with zipfile.ZipFile(path) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
@@ -119,6 +128,8 @@ if line["stripClassesAlsoInJavaLite"]:
     rewrite(aar, lambda name, data: jar.read_bytes() if name == "classes.jar" else data)
 
 run("dotnet", "pack", f"{GEN}/AdamE.sln", "-c", "Release", "-nologo", "-v", "q", "-o", FEED,
-    "-p:Authors=Adam Essenmacher", "-p:Owners=Adam Essenmacher", "-p:PackageIcon=", "-p:PackageProjectUrl=https://github.com/AdamEssenmacher/android-libraries",
-    "-p:RepositoryUrl=https://github.com/AdamEssenmacher/android-libraries.git", "-p:SupportedOSPlatformVersion=24.0",
+    "-p:Authors=Adam Essenmacher", "-p:Owners=Adam Essenmacher", f"-p:PackageProjectUrl={REPO}/tree/adame/firestore-packages/adame",
+    f"-p:RepositoryUrl={REPO}.git", "-p:Copyright=© .NET Foundation and Contributors and Adam Essenmacher", "-p:SupportedOSPlatformVersion=24.0",
+    # Upstream's feed mirrors NuGet.org but lacks some packages.
+    "-p:RestoreAdditionalProjectSources=https://api.nuget.org/v3/index.json",
     "-p:PublicAPIShippedFile=", "-p:PublicAPIUnshippedFile=", f"-p:CustomAfterMicrosoftCommonTargets={ROOT}/adame/pack.targets")

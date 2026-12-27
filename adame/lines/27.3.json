@@ -1,5 +1,5 @@
 {
-  "firestore": "27.3.0", "protolite": "19.0.0", "re2j": "1.6",
+  "firestore": "27.3.0", "protolite": "19.0.0", "re2j": "1.6", "appcheckDebug": "20.1.0",
   "suffix": "-preview.1",
   "stripClassesAlsoInJavaLite": false,
   "pins": { "com.google.protobuf:protobuf-javalite": "4.35.1.1" },

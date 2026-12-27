@@ -1,0 +1,38 @@
+name: Pack AdamE packages
+
+# Packs both lines and keeps them as artifacts. Publishing to NuGet.org is a separate, manual step.
+on:
+  push:
+    branches: [adame/firestore-packages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    if: github.repository == 'AdamEssenmacher/android-libraries'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ['26.6', '27.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - run: dotnet workload install android
+      - run: python3 adame/pack.py ${{ matrix.line }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.line }}
+          path: output-adame-feed/*.nupkg
+          if-no-files-found: error

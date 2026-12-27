@@ -1,15 +1,32 @@
 # AdamE.Firebase.Android packages
 
-A temporary, unofficial line of Firestore packages for .NET for Android, until dotnet/android-libraries publishes
-Firestore 27 ([#1564](https://github.com/dotnet/android-libraries/pull/1564)). Everything of ours is in this folder.
-The branch also merges #1564, for its binding metadata, keeping main's `config.json`.
+A temporary, unofficial line of Firebase packages for .NET for Android, for libraries that
+[dotnet/android-libraries](https://github.com/dotnet/android-libraries) doesn't publish or holds at an old version. Not
+published or supported by Microsoft or Google. When the official packages catch up, move back to them.
+
+| Package | 26.6 line (Firebase 34) | 27.3 line (Firebase 35) | Why |
+|-|-|-|-|
+| `AdamE.Firebase.Android.Firestore` | 126.6.0 | 127.3.0 | Official one is held at 126.0.2 ([#1563](https://github.com/dotnet/android-libraries/issues/1563)) |
+| `AdamE.Firebase.Android.ProtoliteWellKnownTypes` | 118.0.1 | 119.0.0 | Firestore needs it |
+| `AdamE.Google.Android.Re2J` | 1.6.0 | 1.6.0 | Firestore needs it |
+| `AdamE.Firebase.Android.AppCheck.Debug` | 119.4.1 | 120.1.0 | Official one stopped at 118.0.0 ([#1633](https://github.com/dotnet/android-libraries/issues/1633)) |
+
+Use one line for the whole app: the 27.3 line goes with the official Firebase 35 packages (Common 123, Auth 125), the
+26.6 line with Firebase 34 (Common 122).
+
+- Packages keep the official assembly names, so an app can't also use the official package for the same library.
+- 26.6 removes `DescriptorProtos` from Protolite: JavaLite 4.x has the same classes.
+- 27.3 runs on JavaLite 4.35.1 and gRPC 1.82, below the 4.36.1 and 1.84 Google asks for: NuGet.org has no newer ones.
+- App Check Debug lets anyone holding a registered debug token pass App Check. Reference it only in debug builds.
+
+## Packing
 
     python3 adame/pack.py 27.3     # or 26.6; packages go to output-adame-feed/
 
-`lines/*.json` holds each line's versions. `pack.py` reads upstream's `config.json`, binds only Firestore, Protolite and
-RE2/J, and takes every other dependency from NuGet.org. It fails if a dependency is older than Google asks for, unless the
-line's `belowGoogleMinimum` allows it.
+Needs the .NET 11 SDK with the Android workload. Everything of ours is in this folder and
+`.github/workflows/adame-pack.yml`. The branch also merges
+[#1564](https://github.com/dotnet/android-libraries/pull/1564), for its binding metadata, keeping main's `config.json`.
 
-- Packages keep the official assembly names, so an app can't also use the official Firestore or Protolite package.
-- 26.6 removes `DescriptorProtos` from Protolite: JavaLite 4.x has the same classes.
-- 27.3 runs on JavaLite 4.35.1 and gRPC 1.82, below the 4.36.1 and 1.84 Google asks for: NuGet.org has no newer ones.
+`lines/*.json` holds each line's versions. `pack.py` reads upstream's `config.json`, binds only the packages above, and
+takes every other dependency from NuGet.org. It fails if a dependency is older than Google asks for, unless the line's
+`belowGoogleMinimum` allows it. The workflow packs both lines and keeps them as build artifacts. It never publishes.

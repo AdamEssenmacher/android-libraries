@@ -1,3 +1,11 @@
 ﻿<metadata>
 
+    <!-- IAppCheckProvider declares these as methods, as firebase-appcheck-playintegrity binds them. -->
+    <attr
+        path="/api/package[@name='com.google.firebase.appcheck.debug.internal']/class[@name='DebugAppCheckProvider']/method[@name='getToken' and count(parameter)=0]"
+        name="propertyName"></attr>
+    <attr
+        path="/api/package[@name='com.google.firebase.appcheck.debug.internal']/class[@name='DebugAppCheckProvider']/method[@name='getLimitedUseToken' and count(parameter)=0]"
+        name="propertyName"></attr>
+
 </metadata>
