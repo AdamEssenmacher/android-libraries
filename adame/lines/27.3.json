@@ -1,10 +1,14 @@
 {
   "firestore": "27.3.0", "protolite": "19.0.0", "re2j": "1.6", "appcheckDebug": "20.1.0",
+  "inappmessaging": "23.0.1", "perf": "23.0.2",
   "suffix": "-preview.1",
   "stripClassesAlsoInJavaLite": false,
-  "pins": { "com.google.protobuf:protobuf-javalite": "4.35.1.1" },
+  "pins": {
+    "com.google.protobuf:protobuf-javalite": "4.35.1.1",
+    "androidx.lifecycle:lifecycle-process": "2.11.0.1"
+  },
   "belowGoogleMinimum": {
-    "com.google.protobuf:protobuf-javalite": "Google asks for 4.36.1; 4.35.1.1 is the newest on NuGet.",
+    "com.google.protobuf:protobuf-javalite": "Google asks for up to 4.36.2; 4.35.1.1 is the newest on NuGet.",
     "io.grpc:*": "Google asks for 1.84.0; 1.82.0 is the newest on NuGet."
   }
 }

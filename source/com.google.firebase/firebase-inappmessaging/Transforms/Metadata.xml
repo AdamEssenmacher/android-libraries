@@ -290,7 +290,7 @@
         Java.Lang.Object
     </attr>
     <attr
-        path="/api/package[@name='com.google.internal.firebase.inappmessaging.v1.sdkserving']/class[@name='InAppMessagingSdkServingGrpc.InAppMessagingSdkServingBlockingStub']/method[@name='build' and count(parameter)=2 and parameter[1][@type='io.grpc.Channel'] and parameter[2][@type='io.grpc.CallOptions']]"
+        path="/api/package[@name='com.google.internal.firebase.inappmessaging.v1.sdkserving']/class[@name='InAppMessagingSdkServingGrpc.InAppMessagingSdkServingBlockingStub' or @name='InAppMessagingSdkServingGrpc.InAppMessagingSdkServingBlockingV2Stub']/method[@name='build' and count(parameter)=2 and parameter[1][@type='io.grpc.Channel'] and parameter[2][@type='io.grpc.CallOptions']]"
         name="managedReturn"
         >
         Java.Lang.Object

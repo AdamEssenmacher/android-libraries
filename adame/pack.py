@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs one AdamE.Firebase.Android.* line: python3 adame/pack.py 27.3
 
-Upstream's config.json is only read. The generated config binds Firestore, Protolite, RE2/J and App Check Debug; every other
+Upstream's config.json is only read. The generated config binds only the packages in `ours`; every other
 dependency is the newest package already on NuGet.org, so nothing depends on a package only this fork has."""
 import json, re, shutil, subprocess, sys, urllib.request, zipfile, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -39,6 +39,12 @@ ours = [
     bound(FB, "firebase-appcheck-debug", line["appcheckDebug"], "AdamE.Firebase.Android.AppCheck.Debug",
           "Xamarin.Firebase.AppCheck.Debug", nuget(line["appcheckDebug"])),
 ]
+# Held upstream for the same protobuf reason as Firestore. Only the lines that name a version pack them.
+for key, artifact, name in (("inappmessaging", "firebase-inappmessaging", "InAppMessaging"),
+                            ("inappmessaging", "firebase-inappmessaging-display", "InAppMessaging.Display"),
+                            ("perf", "firebase-perf", "Perf")):
+    if key in line:
+        ours.append(bound(FB, artifact, line[key], f"AdamE.Firebase.Android.{name}", f"Xamarin.Firebase.{name}", nuget(line[key])))
 
 def dependencies(a):
     base = CENTRAL if a.get("mavenRepositoryType") else GOOGLE
