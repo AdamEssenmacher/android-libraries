@@ -1,0 +1,6 @@
+<Project>
+  <!-- Upstream names parameters from this file only for "xbd" packages. Ours carry the .aar, so add it here. -->
+  <ItemGroup>
+    <_AndroidDocumentationPath Include="$(MSBuildThisFileDirectory)../build/data/paramnames/play-services-firebase-paramnames.txt" />
+  </ItemGroup>
+</Project>

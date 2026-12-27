@@ -1,0 +1,10 @@
+{
+  "firestore": "27.3.0", "protolite": "19.0.0", "re2j": "1.6",
+  "suffix": "-preview.1",
+  "stripClassesAlsoInJavaLite": false,
+  "pins": { "com.google.protobuf:protobuf-javalite": "4.35.1.1" },
+  "belowGoogleMinimum": {
+    "com.google.protobuf:protobuf-javalite": "Google asks for 4.36.1; 4.35.1.1 is the newest on NuGet.",
+    "io.grpc:*": "Google asks for 1.84.0; 1.82.0 is the newest on NuGet."
+  }
+}
