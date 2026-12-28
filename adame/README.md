@@ -27,10 +27,31 @@ Use one line for the whole app: the 27.3 line goes with the official Firebase 35
 
     python3 adame/pack.py 27.3     # or 26.6; packages go to output-adame-feed/
 
-Needs the .NET 11 SDK with the Android workload. Everything of ours is in this folder and
-`.github/workflows/adame-pack.yml`. The branch also merges
-[#1564](https://github.com/dotnet/android-libraries/pull/1564), for its binding metadata, keeping main's `config.json`.
+Needs the .NET 11 SDK with the Android workload.
 
 `lines/*.json` holds each line's versions. `pack.py` reads upstream's `config.json`, binds only the packages above, and
 takes every other dependency from NuGet.org. It fails if a dependency is older than Google asks for, unless the line's
 `belowGoogleMinimum` allows it. The workflow packs both lines and keeps them as build artifacts. It never publishes.
+
+## Working with upstream
+
+`main` only mirrors upstream. On `adame/firestore-packages`:
+
+- Names, versions, branding and packing are only in this folder and `.github/workflows/adame-pack.yml`. Don't edit
+  upstream's `config.json`, templates or build files: `pack.py` adjusts the generated projects instead.
+- Binding fixes under `source/` each start on their own `upstream-fix/*` branch from upstream's `main`, then get merged here.
+- [#1564](https://github.com/dotnet/android-libraries/pull/1564) is merged for its binding metadata, keeping main's `config.json`.
+
+To take upstream's updates, then pack both lines to check them:
+
+    git fetch upstream
+    git merge upstream/main
+
+If a file from #1564 or an `upstream-fix/*` branch conflicts because upstream has accepted that change, take upstream's version.
+
+To send a fix upstream, open the pull request from its `upstream-fix/*` branch, never from this one. For a new fix:
+
+    git switch -c upstream-fix/<name> upstream/main
+    # commit the fix, following upstream's own contribution steps
+    git switch adame/firestore-packages
+    git merge --no-ff upstream-fix/<name>
