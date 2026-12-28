@@ -102,9 +102,23 @@ cfg = ROOT / WORK / "config.json"; cfg.write_text(json.dumps([config], indent=2)
 run("dotnet", "run", "--project", "util/Xamarin.AndroidBinderator/Xamarin.AndroidBinderator.Tool", "--", "binderate", "--config-file", cfg, "--base-path", ROOT)
 if not (ROOT / GEN / "AdamE.sln").exists(): sys.exit("The binderator failed (it exits 0 on errors)")
 
-for proj in (ROOT / GEN).glob("*/*.csproj"):  # Microsoft's icon isn't ours to use
-    text, n = re.subn(r"[^\n]*(<PackageIcon>|icon\.png)[^\n]*\n", "", proj.read_text())
-    if n != 2: sys.exit(f"Expected two icon lines in {proj.name}, found {n}")
+for proj in (ROOT / GEN).glob("*/*.csproj"):  # Microsoft's icon isn't ours to use; this is the AdamE one from GoogleApisForiOSComponents
+    text, n = re.subn(r"build\\icon\.png", lambda _: r"adame\icon.png", proj.read_text())
+    if n != 1: sys.exit(f"Expected one icon file in {proj.name}, found {n}")
+    # Credit Microsoft for the bindings it wrote, as GoogleApisForiOSComponents does. It has never published RE2/J.
+    official = re.search(r"<AssemblyName>(.+?)</AssemblyName>", text)[1]
+    if official == "Xamarin.Google.Re2J":
+        authors, rights = "Adam Essenmacher", ""
+        about = "Unofficial package by Adam Essenmacher, built with the tooling from Microsoft's dotnet/android-libraries."
+    else:
+        authors, rights = "Microsoft, Adam Essenmacher", "© Microsoft Corporation. All rights reserved. "
+        about = f"Unofficial fork by Adam Essenmacher of Microsoft's {official} package."
+    for old, new in (("      $(Title)", f"      $(Title) {about} Not published or supported by Microsoft or Google."),
+                     ("    <PackageIcon>", f"    <Authors>{authors}</Authors>\n    <Company>Adam Essenmacher</Company>\n"
+                                           f"    <Copyright>{rights}© 2026, Adam Essenmacher.</Copyright>\n    <PackageIcon>"),
+                     (r"source\PackageLicense.md", r"adame\PackageLicense.md")):
+        if text.count(old) != 1: sys.exit(f"Expected one {old.strip()} in {proj.name}")
+        text = text.replace(old, new)
     proj.write_text(text)
 
 def rewrite(path, drop):
@@ -134,8 +148,8 @@ if line["stripClassesAlsoInJavaLite"]:
     rewrite(aar, lambda name, data: jar.read_bytes() if name == "classes.jar" else data)
 
 run("dotnet", "pack", f"{GEN}/AdamE.sln", "-c", "Release", "-nologo", "-v", "q", "-o", FEED,
-    "-p:Authors=Adam Essenmacher", "-p:Owners=Adam Essenmacher", f"-p:PackageProjectUrl={REPO}/tree/adame/firestore-packages/adame",
-    f"-p:RepositoryUrl={REPO}.git", "-p:Copyright=© .NET Foundation and Contributors and Adam Essenmacher", "-p:SupportedOSPlatformVersion=24.0",
+    "-p:Owners=Adam Essenmacher", f"-p:PackageProjectUrl={REPO}/tree/adame/firestore-packages/adame",
+    f"-p:RepositoryUrl={REPO}.git", "-p:SupportedOSPlatformVersion=24.0",
     # Upstream's feed mirrors NuGet.org but lacks some packages.
     "-p:RestoreAdditionalProjectSources=https://api.nuget.org/v3/index.json",
     "-p:PublicAPIShippedFile=", "-p:PublicAPIUnshippedFile=", f"-p:CustomAfterMicrosoftCommonTargets={ROOT}/adame/pack.targets")

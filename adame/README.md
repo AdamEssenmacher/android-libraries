@@ -1,6 +1,6 @@
 # AdamE.Firebase.Android packages
 
-A temporary, unofficial line of Firebase packages for .NET for Android, for libraries that
+A temporary, unofficial fork by Adam Essenmacher of Microsoft's Firebase bindings for .NET for Android, for libraries that
 [dotnet/android-libraries](https://github.com/dotnet/android-libraries) doesn't publish or holds at an old version. Not
 published or supported by Microsoft or Google. When the official packages catch up, move back to them.
 
@@ -20,6 +20,7 @@ Use one line for the whole app: the 27.3 line goes with the official Firebase 35
 - 26.6 removes `DescriptorProtos` from Protolite: JavaLite 4.x has the same classes.
 - 27.3 runs on JavaLite 4.35.1 and gRPC 1.82, below the 4.36.2 and 1.84 Google asks for: NuGet.org has no newer ones.
 - The 26.6 line's Firestore can't share an app with the official In-App Messaging, which needs the official Protolite.
+- Package authors are "Microsoft, Adam Essenmacher", except Re2J, which Microsoft has never published.
 - App Check Debug lets anyone holding a registered debug token pass App Check. Reference it only in debug builds.
 
 ## Packing
