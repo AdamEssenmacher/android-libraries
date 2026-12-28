@@ -1,9 +1,11 @@
 name: Pack AdamE packages
 
-# Packs both lines and keeps them as artifacts. Publishing to NuGet.org is a separate, manual step.
+# Packs both lines and keeps them as artifacts. A pushed adame-* tag also publishes them to NuGet.org, once the run is
+# approved in the nuget-release environment. See adame/README.md.
 on:
   push:
     branches: [adame/firestore-packages]
+    tags: ['adame-*']
   workflow_dispatch:
 
 permissions:
@@ -36,3 +38,51 @@ jobs:
           name: packages-${{ matrix.line }}
           path: output-adame-feed/*.nupkg
           if-no-files-found: error
+
+  check:
+    needs: pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: packed
+      - name: Collect and check the packages to publish
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          suffix=$(python3 -c "import json; print(json.load(open('adame/lines/27.3.json'))['suffix'])")
+          if [[ -n "$TAG" && "$TAG" != "adame$suffix" ]]; then
+            echo "::error::Tag $TAG doesn't match the packages' suffix, adame$suffix"; exit 1
+          fi
+          # Between releases the versions may already be published. That only matters for a tag.
+          if [[ -z "$TAG" ]]; then export ALLOW_PUBLISHED=1; fi
+          python3 adame/release.py release "$GITHUB_SHA" "$suffix" packed/packages-27.3 packed/packages-26.6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: check
+    runs-on: ubuntu-latest
+    environment: nuget-release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: NuGet/login@v1
+        id: nuget
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - run: dotnet nuget push 'release/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}

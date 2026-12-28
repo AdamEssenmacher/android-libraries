@@ -31,7 +31,24 @@ Needs the .NET 11 SDK with the Android workload.
 
 `lines/*.json` holds each line's versions. `pack.py` reads upstream's `config.json`, binds only the packages above, and
 takes every other dependency from NuGet.org. It fails if a dependency is older than Google asks for, unless the line's
-`belowGoogleMinimum` allows it. The workflow packs both lines and keeps them as build artifacts. It never publishes.
+`belowGoogleMinimum` allows it. Every push packs and checks both lines and keeps them as build artifacts.
+
+## Publishing
+
+NuGet.org versions can't be replaced or deleted, so raise `suffix` in both `lines/*.json` files for every release. Then
+tag the commit with that suffix and push the tag:
+
+    git tag adame-preview.1
+    git push fork adame-preview.1
+
+The workflow packs and checks that commit, then waits for approval in the `nuget-release` environment. Test the run's
+`release` artifact, then approve: those exact files are uploaded. If an upload stops halfway, rerun only the failed job.
+
+One-time setup:
+
+- GitHub: an environment named `nuget-release` with a required reviewer, limited to `adame-*` tags, with the variable
+  `NUGET_USER` set to the NuGet.org user name. Without it GitHub creates an environment that needs no approval.
+- NuGet.org: a trusted publishing policy for this repository, workflow file `adame-pack.yml`, environment `nuget-release`.
 
 ## Working with upstream
 
